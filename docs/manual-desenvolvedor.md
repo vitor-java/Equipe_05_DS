@@ -45,3 +45,49 @@ O fluxo de dados segue uma direção única (compartilhado → módulo → app),
 Para rodar a suíte de testes unitários (configurada com **Vitest**) e garantir a integridade do código durante as refatorações:
 - No backend (`user-area-back`), execute: `npm test`
 - No frontend (`user-area-front`), execute: `npm test`
+
+---
+
+---
+
+## 5. CI/CD e Deploy Automatizado
+
+O projeto utiliza GitHub Actions para integração contínua (CI) e um deploy automatizado (CD), com um script Bash executado remotamente em um servidor Linux.
+
+### 5.1. Script do Deploy
+
+O script é responsável por atualizar o repositório Git e sincronizar os arquivos do back-end e front-end com seus respectivos diretórios no servidor, utilizando `rsync`.
+
+Para reutilizá-lo em outro projeto, ajuste as seguintes configurações:
+
+- **REPO_DIR:** diretório temporário utilizado para clonar e/ou atualizar o repositório.
+- **REPO_URL:** URL do repositório GitHub.
+- **BACK_DIR:** diretório do backend.
+- **FRONT_DIR:** diretório do frontend.
+
+O script preserva os arquivos `.env` e `.env.production` existentes no servidor, além de ignorar as pastas `node_modules` e `dist` durante a sincronização.
+
+### 5.2. GitHub Actions (CI/CD)
+
+O workflow se encontra em `.github/workflows/deploy.yml` e automatiza o processo de testes e publicação.
+
+Seu funcionamento é dividido em duas etapas:
+
+1. **CI (Integração Contínua):** instala as dependências e executa os testes automatizados com Vitest no backend e no frontend. Caso algum teste falhe, o CD não roda.
+2. **CD (Deploy Contínuo):** após a aprovação dos testes, conecta-se ao servidor via SSH e executa o script de deploy remotamente.
+
+O processo é acionado automaticamente quando alterações são enviadas para a branch `main`.
+
+### 5.3. Configuração em um Novo Repositório
+
+Para utilizar o fluxo em outro projeto:
+
+1. Copie o script de deploy e o workflow `.github/workflows/deploy.yml`.
+2. Atualize a URL do repositório e os diretórios de destino no script.
+3. Instale o script no servidor Linux e configure sua permissão de execução com `chmod 755 <script>`.
+4. Configure os *Secrets* necessários no GitHub para a conexão SSH, utilizando os nomes esperados pelo workflow.
+5. Ajuste os comandos de instalação e testes no workflow conforme os `package.json` das aplicações.
+
+Após a configuração, basta enviar alterações para a branch `main`. O GitHub Actions executará os testes do Vitest e, caso sejam aprovados, iniciará o deploy.
+
+**Observação:** a instalação de dependências e a build das aplicações devem ser realizadas conforme a configuração de inicialização de cada servidor. O script de deploy apenas sincroniza os arquivos, não executando essas etapas.
