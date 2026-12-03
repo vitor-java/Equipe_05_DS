@@ -1,0 +1,45 @@
+# Esse é o script que vai no deploy
+#!/bin/bash
+
+set -e
+
+REPO_DIR="/tmp/user-area-deploy"
+
+REPO_URL="https://github.com/vitor-java/Equipe_05_DS.git"
+
+# diretórios dos servidores
+BACK_DIR="diretorio_do_back"
+FRONT_DIR="diretorio_do_front"
+
+# Atualiza / Clona o repositório
+if [ -d "$REPO_DIR/.git" ]; then
+    git -C "$REPO_DIR" pull
+else
+    git clone "$REPO_URL" "$REPO_DIR"
+fi
+
+# deploy do backend
+rsync -av \
+    --chown=997:997 \
+    --exclude='node_modules/' \
+    --exclude='dist/' \
+    --filter='P /.env' \
+    --filter='P /.env.production' \
+    --exclude='/.env' \
+    --exclude='/.env.production' \
+    "$REPO_DIR/user-area-back/" \
+    "$BACK_DIR/"
+
+# Deploy do frontend
+rsync -av \
+    --chown=997:997 \
+    --exclude='node_modules/' \
+    --exclude='dist/' \
+    --filter='P /.env' \
+    --filter='P /.env.production' \
+    --exclude='/.env' \
+    --exclude='/.env.production' \
+    "$REPO_DIR/user-area-front/" \
+    "$FRONT_DIR/"
+
+echo "Deploy concluído."
